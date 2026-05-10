@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Shop Minecraft</title>
+<style>
+body {
+  background: #1e1e1e;
+  color: #fff;
+  font-family: Arial;
+  text-align: center;
+}
+.container { margin-top: 30px; }
+h1 { color: #00ff9f; }
+.item {
+  background: #2a2a2a;
+  border: 2px solid #444;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 10px auto;
+  width: 250px;
+}
+.price { font-size: 20px; margin: 5px 0; }
+.rare { color: red; }
+.epic { color: violet; }
+.good { color: gold; }
+.normal { color: #ccc; }
+#countdown { margin: 10px; color: #00ff9f; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🛒 SHOP MINECRAFT</h1>
+  <div id="countdown"></div>
+  <div id="shop"></div>
+</div>
+
+<script>
+function seededRandom(seed) {
+  let x = Math.sin(seed) * 10000;
+  return x - Math.floor(x);
+}
+
+function getSeed() {
+  return Math.floor(Date.now() / 10000);
+}
+
+const items = [
+  { name: "Gỗ 3 1pv", price: 30000, xu: 45, card: 40000 },
+  { name: "Tinh Chất 1st", price: 40000, xu: 60, card: 50000 },
+  { name: "Xu AFK2 1st", price: 5000, xu: 10, card: 10000 },
+
+  { name: "Golem", price: 10000, xu: 15, card: 15000, fixed: true },
+  { name: "Ender", price: 10000, xu: 15, card: 15000, fixed: true },
+  { name: "Chân Gấu", price: 50000, xu: 75, card: 60000, fixed: true },
+  { name: "Que Gió", price: 80000, xu: 120, card: 100000, fixed: true },
+  { name: "Tay phụ 55 gia tài", price: 30000, xu: 50, card: 40000, fixed: true }
+];
+
+function getPrice(base, i) {
+  const rand = seededRandom(getSeed() + i * 999);
+
+  if (rand < 0.000005) return [base * 0.5, "🔥 -50%", "rare"];
+  if (rand < 0.005005) return [base * 0.75, "💎 -25%", "epic"];
+  if (rand < 0.025005) return [base * 0.8, "🟣 -20%", "epic"];
+  if (rand < 0.075005) return [base * 0.85, "🔵 -15%", "good"];
+  if (rand < 0.175005) return [base * 0.9, "🟡 -10%", "good"];
+  if (rand < 0.375005) return [base * 0.95, "🟢 -5%", "normal"];
+
+  return [base, "⚪ Giá gốc", "normal"];
+}
+
+function render() {
+  let html = "";
+
+  items.forEach((item, i) => {
+    let price, label, cls;
+
+    if (item.fixed) {
+      price = item.price;
+      label = "🔒 Giá cố định";
+      cls = "normal";
+    } else {
+      [price, label, cls] = getPrice(item.price, i + 1);
+    }
+
+    html += `
+      <div class="item">
+        <b>${item.name}</b>
+        <div class="price">${price.toLocaleString()} VNĐ</div>
+        <div>${item.xu} Xu</div>
+        <div>Card: ${item.card.toLocaleString()} VNĐ</div>
+        <div class="${cls}">${label}</div>
+      </div>
+    `;
+  });
+
+  document.getElementById("shop").innerHTML = html;
+}
+
+function updateCountdown() {
+  const now = Date.now();
+  const next = Math.ceil(now / 10000) * 10000;
+  const s = Math.floor((next - now) / 1000);
+
+  document.getElementById("countdown").innerText =
+    `⏳ Reset sau: ${s}s`;
+}
+
+render();
+updateCountdown();
+
+setInterval(() => {
+  render();
+  updateCountdown();
+}, 1000);
+</script>
+
+</body>
+</html>
